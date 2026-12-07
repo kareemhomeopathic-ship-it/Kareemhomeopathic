@@ -4,6 +4,7 @@ exports.handler = async (event) => {
   const verifyToken = process.env.WA_VERIFY_TOKEN;
   const appSecret = process.env.META_APP_SECRET;
   const gasUrl = process.env.KHC_GAS_WEBHOOK_URL;
+  const gasSecret = process.env.KHC_GAS_SHARED_SECRET;
 
   if (event.httpMethod === "GET") {
     const q = event.queryStringParameters || {};
@@ -22,14 +23,15 @@ exports.handler = async (event) => {
     return { statusCode: 405, body: "Method not allowed" };
   }
 
-  if (!appSecret || !gasUrl) {
-    console.error("Missing META_APP_SECRET or KHC_GAS_WEBHOOK_URL");
+  if (!appSecret || !gasUrl || !gasSecret) {
+    console.error("Webhook environment is incomplete");
     return { statusCode: 500, body: "Webhook is not configured" };
   }
 
   const rawBody = event.body || "";
-  const signature = event.headers["x-hub-signature-256"] ||
-                    event.headers["X-Hub-Signature-256"] || "";
+  const headers = event.headers || {};
+  const signature = headers["x-hub-signature-256"] ||
+                    headers["X-Hub-Signature-256"] || "";
   const expected = "sha256=" + crypto
     .createHmac("sha256", appSecret)
     .update(rawBody, "utf8")
@@ -42,20 +44,26 @@ exports.handler = async (event) => {
   }
 
   try {
+    const payload = JSON.parse(rawBody);
+    if (payload.object !== "whatsapp_business_account") {
+      return { statusCode: 400, body: "Unsupported webhook object" };
+    }
+    payload.khc_secret = gasSecret;
+
     const response = await fetch(gasUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: rawBody,
+      body: JSON.stringify(payload),
       redirect: "follow"
     });
     const result = await response.text();
-    if (!response.ok) {
-      console.error("Apps Script returned", response.status, result.slice(0, 500));
+    if (!response.ok || !result.includes('"status":"success"')) {
+      console.error("Apps Script forwarding failed:", response.status);
       return { statusCode: 502, body: "Storage forwarding failed" };
     }
     return { statusCode: 200, body: "EVENT_RECEIVED" };
   } catch (error) {
-    console.error("Webhook forwarding error:", error);
+    console.error("Webhook processing failed:", error);
     return { statusCode: 502, body: "Storage forwarding failed" };
   }
 };
