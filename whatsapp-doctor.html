@@ -17,7 +17,7 @@ main{max-width:1200px;margin:24px auto;padding:0 16px}
 .card,.panel,.login-card{background:#fff;border:1px solid #e0e9e4;border-radius:12px;padding:18px;box-shadow:0 4px 14px #18352b0b}
 .card small{color:#60766c}.card strong{display:block;font-size:27px;margin-top:8px;color:#0b6b4b}
 .panel h2{margin-top:0;color:#0b6b4b}
-.empty{text-align:center;padding:38px 12px;color:#66786f;line-height:2}
+.empty{text-align:center;padding:38px 12px;color:#66786f;line-height:2}\n.message-list{display:grid;gap:12px}.message-item{border:1px solid #e0e9e4;border-radius:10px;padding:14px;background:#fbfdfc}.message-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.message-phone{font-weight:bold;color:#0b6b4b}.message-meta{font-size:12px;color:#718178}.message-body{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}.message-status{font-size:12px;background:#edf5ef;padding:3px 8px;border-radius:20px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar button{padding:9px 15px}
 .login-wrap{max-width:430px;margin:8vh auto}
 .login-card h2{margin:0 0 10px;color:#0b6b4b}
 .login-card p{line-height:1.8;color:#60766c}
@@ -94,7 +94,7 @@ footer{text-align:center;color:#718178;padding:24px;font-size:13px}
   const loginButton = document.getElementById("loginButton");
   const loginError = document.getElementById("loginError");
 
-  function show(view) {
+  function escapeHtml(value) {\n    return String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));\n  }\n\n  async function loadMessages() {\n    const info = document.getElementById("messageInfo");\n    const list = document.getElementById("messageList");\n    info.hidden = false; info.textContent = "پیغامات لوڈ ہو رہے ہیں..."; list.innerHTML = "";\n    try {\n      const response = await fetch("/.netlify/functions/whatsapp-messages", { credentials: "same-origin", cache: "no-store" });\n      const data = await response.json();\n      if (!response.ok || !data.ok) throw new Error(data.message || "Messages unavailable");\n      const messages = data.messages || [];\n      document.getElementById("totalCount").textContent = messages.length;\n      const unread = messages.filter(m => String(m.IsRead || "").toLowerCase() !== "yes").length;\n      document.getElementById("newCount").textContent = unread;\n      document.getElementById("pendingCount").textContent = messages.filter(m => !["read","replied","resolved"].includes(String(m.MessageStatus || "").toLowerCase())).length;\n      if (!messages.length) { info.textContent = "ابھی کوئی WhatsApp پیغام محفوظ نہیں ہوا۔"; return; }\n      info.hidden = true;\n      list.innerHTML = messages.map(m => {\n        const who = m.PatientName || m.Phone || "نامعلوم مریض";\n        const body = m.MessageText || (m.MediaID ? "میڈیا موصول ہوا (" + (m.MessageType || "file") + ")" : "متن موجود نہیں");\n        return '<article class="message-item"><div class="message-head"><span class="message-phone">' + escapeHtml(who) + '</span><span class="message-meta">' + escapeHtml(m.ReceivedAt || "") + '</span></div><div class="message-meta">فون: ' + escapeHtml(m.Phone || "—") + ' · قسم: ' + escapeHtml(m.MessageType || "—") + ' · <span class="message-status">' + escapeHtml(m.MessageStatus || "Received") + '</span></div><div class="message-body">' + escapeHtml(body) + '</div></article>';\n      }).join("");\n    } catch (error) { info.textContent = error.message || "پیغامات حاصل نہیں ہو سکے۔"; }\n  }\n\n  function show(view) {
     loginView.hidden = view !== "login";
     setupView.hidden = view !== "setup";
     panelView.hidden = view !== "panel";
@@ -108,7 +108,7 @@ footer{text-align:center;color:#718178;padding:24px;font-size:13px}
         document.getElementById("setupError").textContent = data.message || "Security settings are missing.";
         show("setup");
       } else {
-        show(data.authenticated ? "panel" : "login");
+        show(data.authenticated ? "panel" : "login");\n        if (data.authenticated) loadMessages();
       }
     } catch (_) {
       loginError.textContent = "سرور سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔";
@@ -132,7 +132,7 @@ footer{text-align:center;color:#718178;padding:24px;font-size:13px}
         loginError.textContent = data.message || "لاگ اِن نہیں ہو سکا۔";
       } else {
         password.value = "";
-        show("panel");
+        show("panel");\n        loadMessages();
       }
     } catch (_) {
       loginError.textContent = "سرور سے رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔";
@@ -141,7 +141,7 @@ footer{text-align:center;color:#718178;padding:24px;font-size:13px}
     }
   });
 
-  document.getElementById("logoutButton").addEventListener("click", async () => {
+  document.getElementById("refreshButton").addEventListener("click", loadMessages);\n\n  document.getElementById("logoutButton").addEventListener("click", async () => {
     await fetch(endpoint, { method: "DELETE", credentials: "same-origin", cache: "no-store" });
     show("login");
   });
