@@ -31,9 +31,7 @@ function readCookie(header, name) {
   for (const part of parts) {
     const index = part.indexOf("=");
     if (index < 0) continue;
-    if (part.slice(0, index).trim() === name) {
-      return part.slice(index + 1).trim();
-    }
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
   }
   return "";
 }
@@ -49,8 +47,7 @@ function validSession(event, secret) {
 
   try {
     const payload = JSON.parse(Buffer.from(payloadPart, "base64url").toString("utf8"));
-    return payload.exp > Math.floor(Date.now() / 1000) &&
-      payload.sub === "khc-doctor";
+    return payload.exp > Math.floor(Date.now() / 1000) && payload.sub === "khc-doctor";
   } catch (_) {
     return false;
   }
@@ -63,29 +60,29 @@ function originAllowed(event) {
 
 exports.handler = async (event) => {
   const password = process.env.DOCTOR_PANEL_PASSWORD;
-  const sessionSecret = process.env.DOCTOR_SESSION_SECRET;
+  const masterSecret = process.env.KHC_GAS_SHARED_SECRET;
+  // Derive a separate signing key so a second secret does not need to be stored in Netlify.
+  const sessionSecret = masterSecret
+    ? crypto.createHmac("sha256", masterSecret).update("KHC_DOCTOR_SESSION_V1").digest("hex")
+    : "";
 
   if (!password || !sessionSecret) {
     return json(503, { ok: false, message: "Doctor login is not configured yet." });
   }
 
-  if (!originAllowed(event)) {
-    return json(403, { ok: false, message: "Origin not allowed." });
-  }
+  if (!originAllowed(event)) return json(403, { ok: false, message: "Origin not allowed." });
 
-  const method = event.httpMethod;
-
-  if (method === "GET") {
+  if (event.httpMethod === "GET") {
     return json(200, { ok: true, authenticated: validSession(event, sessionSecret) });
   }
 
-  if (method === "DELETE") {
+  if (event.httpMethod === "DELETE") {
     return json(200, { ok: true, authenticated: false }, {
       "Set-Cookie": `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0`
     });
   }
 
-  if (method !== "POST") {
+  if (event.httpMethod !== "POST") {
     return json(405, { ok: false, message: "Method not allowed." }, { Allow: "GET, POST, DELETE" });
   }
 
