@@ -24,6 +24,13 @@ main{max-width:1200px;margin:24px auto;padding:0 16px}
 .message-phone{font-weight:bold;color:#0b6b4b}
 .message-meta{font-size:12px;color:#718178;margin:5px 0}
 .message-body{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere}
+.doctor-tools{border-top:1px solid #e0e9e4;margin-top:13px;padding-top:12px;display:grid;gap:9px}
+.doctor-tools label{margin:4px 0;font-size:14px}
+.doctor-tools textarea,.doctor-tools select{width:100%;padding:10px;border:1px solid #cbd9d1;border-radius:8px;font:inherit;background:#fff}
+.doctor-tools textarea{min-height:72px;resize:vertical}
+.doctor-tools .save-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.doctor-tools .save-row button{padding:9px 17px}
+.save-result{font-size:13px;color:#0b6b4b;min-height:20px}
 .message-status{font-size:12px;background:#edf5ef;padding:3px 8px;border-radius:20px}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
 .login-wrap{max-width:430px;margin:8vh auto}
@@ -140,18 +147,57 @@ footer{text-align:center;color:#718178;padding:24px;font-size:13px}
         const who = m.PatientName || m.Phone || "نامعلوم مریض";
         const body = m.MessageText ||
           (m.MediaID ? "میڈیا موصول ہوا (" + (m.MessageType || "file") + ")" : "متن موجود نہیں");
-        return '<article class="message-item">' +
+        return '<article class="message-item" data-message-id="' + escapeHtml(m.MessageID || "") + '">' +
           '<div class="message-head"><span class="message-phone">' + escapeHtml(who) +
           '</span><span class="message-meta">' + escapeHtml(m.ReceivedAt || "") + '</span></div>' +
           '<div class="message-meta">فون: ' + escapeHtml(m.Phone || "—") +
           ' · قسم: ' + escapeHtml(m.MessageType || "—") +
           ' · <span class="message-status">' + escapeHtml(m.MessageStatus || "Received") +
-          '</span></div><div class="message-body">' + escapeHtml(body) + '</div></article>';
+          '</span></div><div class="message-body">' + escapeHtml(body) + '</div>' +
+          '<div class="doctor-tools">' +
+          '<div><label>منتخب علامات</label><textarea class="matched-symptoms" placeholder="مریض کی علامات یہاں لکھیں یا منتخب کریں">' + escapeHtml(m.MatchedSymptoms || "") + '</textarea></div>' +
+          '<div><label>ڈاکٹر کے نوٹس</label><textarea class="doctor-notes" placeholder="ڈاکٹر کے مشاہدات اور نوٹس">' + escapeHtml(m.DoctorNotes || "") + '</textarea></div>' +
+          '<div><label>پیغام کی کیفیت</label><select class="doctor-status">' +
+          ['Received','Reviewed','Replied','Resolved'].map(v => '<option value="' + v + '"' + (String(m.MessageStatus || "Received").toLowerCase() === v.toLowerCase() ? ' selected' : '') + '>' + ({Received:'موصول ہوا',Reviewed:'جائزہ لیا',Replied:'جواب دے دیا',Resolved:'مکمل'}[v]) + '</option>').join('') +
+          '</select></div><div class="save-row"><button type="button" class="save-message-button">محفوظ کریں</button><span class="save-result" aria-live="polite"></span></div></div></article>';
       }).join("");
     } catch (error) {
       info.textContent = error.message || "پیغامات حاصل نہیں ہو سکے۔";
     }
   }
+
+  async function saveDoctorUpdate(button) {
+    const card = button.closest(".message-item");
+    const result = card.querySelector(".save-result");
+    button.disabled = true;
+    result.textContent = "محفوظ ہو رہا ہے...";
+    try {
+      const response = await fetch("/.netlify/functions/whatsapp-update", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+          messageId: card.dataset.messageId,
+          matchedSymptoms: card.querySelector(".matched-symptoms").value,
+          doctorNotes: card.querySelector(".doctor-notes").value,
+          messageStatus: card.querySelector(".doctor-status").value
+        })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.message || "محفوظ نہیں ہو سکا۔");
+      result.textContent = "محفوظ ہو گیا";
+      card.querySelector(".message-status").textContent = card.querySelector(".doctor-status").selectedOptions[0].textContent;
+    } catch (error) {
+      result.textContent = error.message || "محفوظ نہیں ہو سکا۔";
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.getElementById("messageList").addEventListener("click", event => {
+    const button = event.target.closest(".save-message-button");
+    if (button) saveDoctorUpdate(button);
+  });
 
   async function checkSession() {
     try {
