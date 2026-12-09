@@ -795,6 +795,104 @@ transition:.1s;
 
 }
 
+
+/* ===== Refined clinic navigation ===== */
+.header{
+  box-sizing:border-box;
+  padding:8px 18px;
+  background:linear-gradient(110deg,#061f18 0%,#103d2d 55%,#071b15 100%);
+  border-bottom:2px solid #c9a84c;
+}
+.header-inner{
+  width:100%;
+  max-width:1380px;
+  gap:14px;
+}
+.logo-title{flex:0 0 auto;gap:9px}
+.logo{width:52px;height:52px;border:2px solid #d6bd72}
+.logo-title h2{font-size:19px;white-space:nowrap}
+.menu-area{flex:1 1 auto;min-width:0;display:flex;justify-content:center}
+.navbar{
+  width:100%;
+  justify-content:center;
+  flex-wrap:nowrap;
+  gap:clamp(4px,0.65vw,10px);
+}
+.navbar a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  box-sizing:border-box;
+  padding:7px 9px;
+  border:1px solid transparent;
+  border-radius:22px;
+  color:#f8f5e9;
+  font-size:clamp(11px,0.92vw,13px);
+  font-weight:650;
+  line-height:1.15;
+  white-space:nowrap;
+  text-align:center;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.navbar a:hover{
+  color:#ffe39a;
+  background:rgba(255,255,255,.09);
+  border-color:rgba(220,190,110,.55);
+  transform:none;
+}
+.navbar a.btn{
+  min-height:38px;
+  padding:8px 15px;
+  color:#10251b!important;
+  background:linear-gradient(135deg,#f8df91,#c9a84c);
+  border:1px solid #f8e5ad;
+  box-shadow:0 3px 9px rgba(0,0,0,.22);
+}
+.navbar a.btn:hover{background:#fff1c2;color:#10251b!important}
+.tagline{
+  flex:0 0 auto;
+  color:#f2d98e;
+  font-size:13px;
+  padding-right:12px;
+  white-space:nowrap;
+}
+@media(max-width:1180px){
+  .tagline{display:none}
+  .navbar{gap:4px}
+  .navbar a{padding:7px 8px;font-size:12px}
+}
+@media(max-width:900px) and (min-width:769px){
+  .header{padding:7px 12px}
+  .header-inner{gap:8px}
+  .logo{width:46px;height:46px}
+  .logo-title h2{font-size:16px}
+  .navbar{overflow-x:auto;justify-content:flex-start;padding:2px 0}
+  .navbar a{flex:0 0 auto;font-size:11px;padding:7px}
+}
+@media(max-width:768px){
+  .header{padding:8px 10px}
+  .header-inner{gap:8px}
+  .logo{width:46px;height:46px}
+  .logo-title h2{font-size:17px}
+  .menu-area{width:100%;flex:0 0 100%}
+  .navbar{
+    width:100%;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:6px;
+  }
+  .navbar a{
+    min-height:32px;
+    padding:6px 10px;
+    font-size:12px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(224,199,130,.25);
+  }
+  .navbar a.btn{min-height:34px;padding:7px 13px}
+  .hero{margin-top:155px}
+}
+
 </style>
 </head>
 
