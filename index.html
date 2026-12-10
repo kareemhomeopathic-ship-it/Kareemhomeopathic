@@ -893,6 +893,103 @@ transition:.1s;
   .hero{margin-top:155px}
 }
 
+
+/* ===== KHC PREMIUM RESPONSIVE HOMEPAGE — DESIGN LAYER 1 ===== */
+html{scroll-behavior:smooth}
+body{background:#f5f7f4;color:#173329;overflow-x:hidden}
+.header{box-sizing:border-box;background:linear-gradient(110deg,#061f18 0%,#103d2d 55%,#071b15 100%);border-bottom:2px solid #c9a84c}
+.header-inner{max-width:1440px;padding:0 8px}
+.logo{border-color:#d6bd72;box-shadow:0 2px 12px rgba(201,168,76,.22)}
+.logo-title h2{letter-spacing:.1px}
+.navbar a{transition:all .22s ease}
+.navbar a:hover{color:#f8df91;background:rgba(255,255,255,.08)}
+.hero{isolation:isolate;min-height:calc(100vh - 78px);margin-top:78px;padding:0 24px}
+.hero video{z-index:-2}
+.hero::after{background:rgba(0,0,0,.16)}
+.hero-text{max-width:820px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.75)}
+.search-box{width:min(100%,560px);margin:22px auto 0}
+.search-box input{box-sizing:border-box;width:100%;max-width:100%;border:2px solid rgba(201,168,76,.75);background:rgba(255,255,255,.97);color:#173329;min-height:52px}
+.search-box input:focus{border-color:#c9a84c;box-shadow:0 0 0 4px rgba(201,168,76,.2)}
+.container{max-width:1500px;margin:0 auto;padding:34px 22px;display:grid;grid-template-columns:minmax(180px,220px) minmax(0,1fr) minmax(180px,220px);gap:22px;align-items:start}
+.sidebar{box-sizing:border-box;width:auto;height:auto;max-height:72vh;overflow:auto;position:sticky;top:100px;padding:18px 14px;border:1px solid rgba(201,168,76,.38);border-radius:18px;background:linear-gradient(160deg,#103d2d,#061f18);box-shadow:0 10px 28px rgba(6,31,24,.12)}
+.sidebar h3{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid rgba(242,217,142,.35);font-size:19px}
+.list-item{padding:9px 10px;margin:3px 0;border-radius:9px;line-height:1.55;transition:background .2s ease}
+.list-item:hover{background:rgba(201,168,76,.18);color:#ffe39a}
+.cards{box-sizing:border-box;width:100%;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.card{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:none;min-width:0;margin:0;border:1px solid rgba(10,127,90,.2);border-radius:16px;background:#fff;box-shadow:0 7px 22px rgba(10,45,32,.08);transition:transform .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(10,45,32,.14)}
+.card img{display:block;width:100%;height:190px;object-fit:cover}
+.card-content{box-sizing:border-box;width:100%;padding:17px}
+.card-content h3{margin:0 0 8px;color:#9a741e;font-size:20px;line-height:1.5}
+.card-content p{color:#52645b;line-height:1.8;margin:0 0 14px}
+.card-content button{margin:3px;padding:8px 13px;border-radius:20px;background:#0d5039}
+#detailSection{box-sizing:border-box;width:100%;max-width:100%;border:1px solid rgba(201,168,76,.45);border-radius:18px;padding:22px;background:#fff}
+#detailBox{line-height:1.9;color:#263d33}
+#detailBox p{margin:10px 0}
+#detailBox img{display:block;width:100%;max-width:520px;max-height:360px;margin:0 auto 18px;object-fit:cover;border-radius:14px}
+.cards>div[style*="text-align:center"]{grid-column:1/-1;padding:12px}
+.cards>div[style*="text-align:center"] button{padding:9px 17px;border-radius:22px}
+.share-bar{border-radius:16px;border:1px solid #e6e9e4;box-shadow:0 6px 20px rgba(0,0,0,.04)}
+@media(min-width:769px) and (max-width:1100px){
+  .header-inner{flex-wrap:wrap;justify-content:center}
+  .menu-area{flex:1 1 100%;order:2}
+  .tagline{display:none}
+  .navbar{justify-content:center;flex-wrap:wrap}
+  .hero{margin-top:112px;min-height:calc(100vh - 112px)}
+  .container{grid-template-columns:repeat(2,minmax(0,1fr));padding:26px 16px;gap:16px}
+  .container>.sidebar{position:static;max-height:360px}
+  .container>div[style*="flex:1"]{grid-column:1/-1;grid-row:1}
+  .container>.sidebar:first-child{grid-column:1;grid-row:2}
+  .container>.sidebar:last-child{grid-column:2;grid-row:2}
+}
+@media(max-width:768px){
+  .header{padding:8px 10px}
+  .header-inner{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .logo-title{width:100%;justify-content:center}
+  .logo{width:43px;height:43px}
+  .logo-title h2{font-size:17px!important}
+  .menu-area{display:block;width:100%;min-width:0}
+  .navbar{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 1px 7px;scrollbar-width:none}
+  .navbar::-webkit-scrollbar{display:none}
+  .navbar a{flex:0 0 auto;min-height:34px;padding:7px 11px;font-size:12px}
+  .tagline{display:none}
+  .hero{margin-top:112px;min-height:590px;height:auto;padding:24px 14px 150px;justify-content:center}
+  .hero-text{font-size:17px;line-height:1.95;margin:24px auto 0;max-width:620px}
+  .hero h1{font-size:27px;line-height:1.45}
+  .search-box{width:100%;margin:18px auto 0}
+  .search-box input{min-height:48px;padding:12px 16px;font-size:15px}
+  .hero-reel{position:absolute;left:12px;bottom:115px;margin:0;width:112px}
+  .poster-track{width:112px;height:72px}
+  .poster-track img{top:0;left:0;width:112px;height:72px;border-radius:9px}
+  .news-ticker{bottom:62px;padding:7px 0}
+  .ticker-track{font-size:13px}
+  .ticker-track span{margin-left:34px}
+  .philo-footer{bottom:5px;padding:5px 10px;gap:8px;justify-content:center}
+  .wa-mini-btn{padding:8px 13px;font-size:13px}
+  #philoText{font-size:13px;line-height:1.5}
+  .container{display:flex;flex-direction:column;gap:16px;padding:20px 12px;width:100%;box-sizing:border-box}
+  .container>.sidebar{position:static;width:100%;max-height:260px;height:auto;padding:13px;border-radius:14px}
+  .container>div[style*="flex:1"]{width:100%;min-width:0}
+  .cards{width:100%;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{width:100%;min-width:0;border-radius:12px}
+  .card img{width:100%;height:118px}
+  .card-content{padding:10px}
+  .card-content h3{font-size:15px;line-height:1.5}
+  .card-content p{font-size:12px;line-height:1.65}
+  .card-content button{font-size:11px;padding:6px 9px;margin:2px}
+  #detailSection{width:100%;padding:14px;border-radius:14px}
+  #detailBox img{max-width:100%;max-height:260px}
+  .share-bar{position:static;width:auto;margin:18px 0 0;padding:12px}
+  .share-icons{gap:7px}
+  .share-icons a{padding:8px 10px;font-size:12px}
+}
+@media(max-width:380px){
+  .cards{grid-template-columns:1fr}
+  .card img{height:170px}
+  .hero{min-height:620px}
+  .hero-text{font-size:15px}
+}
+
 </style>
 </head>
 
